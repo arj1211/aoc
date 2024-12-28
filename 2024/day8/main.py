@@ -1,5 +1,4 @@
 import pathlib
-from typing import Dict, List, Set, Tuple
 
 current_dir = pathlib.Path(__file__).parent.resolve()
 input_data_path = current_dir.joinpath("input.txt")
@@ -186,20 +185,20 @@ def setup_test_cases(test_cases):
     return test_cases
 
 
-def _get_antenna_positions(data) -> Dict[chr, Set[Tuple[int, int]]]:
+def _get_antenna_positions(data) -> dict[chr, list[tuple[chr, int, int]]]:
     antenna_positions = {}
     for i, row in enumerate(data):
         for j, cell in enumerate(row):
             if cell.isalnum():
                 if cell not in antenna_positions:
-                    antenna_positions[cell] = set()
-                antenna_positions[cell].add((i, j))
+                    antenna_positions[cell] = []
+                antenna_positions[cell].append((i, j))
     return antenna_positions
 
 
 def _get_antenna_pairs(
     antenna_positions,
-) -> List[Tuple[chr, Tuple[int, int], Tuple[int, int]]]:
+) -> list[tuple[chr, tuple[int, int], tuple[int, int]]]:
     antenna_position_pairs = []
     for antenna, positions in antenna_positions.items():
         positions = list(positions)
@@ -211,7 +210,7 @@ def _get_antenna_pairs(
 
 def _get_antinode_positions(
     antenna_position_pairs, harmonics
-) -> Dict[chr, Set[Tuple[int, int]]]:
+) -> dict[chr, list[tuple[int, int]]]:
 
     def _get_points_info_and_distance(p1, p2):
         dx = p2[0] - p1[0]
@@ -221,27 +220,27 @@ def _get_antinode_positions(
     antinode_positions = {}
     for antenna, p1, p2 in antenna_position_pairs:
         if antenna not in antinode_positions:
-            antinode_positions[antenna] = set()
+            antinode_positions[antenna] = []
         dx, dy = _get_points_info_and_distance(p1, p2)
 
         if not harmonics:
             antinode1 = (p1[0] - dx, p1[1] - dy)
             antinode2 = (p2[0] + dx, p2[1] + dy)
-            antinode_positions[antenna].add(antinode1)
-            antinode_positions[antenna].add(antinode2)
+            antinode_positions[antenna].append(antinode1)
+            antinode_positions[antenna].append(antinode2)
         else:
             for i in range(1, harmonics + 1):
                 antinode1 = (p1[0] - dx * i, p1[1] - dy * i)
                 antinode2 = (p2[0] + dx * i, p2[1] + dy * i)
-                antinode_positions[antenna].add(antinode1)
-                antinode_positions[antenna].add(antinode2)
+                antinode_positions[antenna].append(antinode1)
+                antinode_positions[antenna].append(antinode2)
 
     return antinode_positions
 
 
 def _filter_antinode_positions_within_map(
     antinode_positions, max_x, max_y
-) -> Dict[chr, Set[Tuple[int, int]]]:
+) -> dict[chr, list[tuple[int, int]]]:
 
     def point_is_within_bounds(point, max_x, max_y):
         return 0 <= point[0] < max_x and 0 <= point[1] < max_y
@@ -249,21 +248,49 @@ def _filter_antinode_positions_within_map(
     filtered_antinode_positions = {}
     for antenna, antinodes in antinode_positions.items():
         if antenna not in filtered_antinode_positions:
-            filtered_antinode_positions[antenna] = set()
+            filtered_antinode_positions[antenna] = []
         for antinode in antinodes:
             if point_is_within_bounds(antinode, max_x, max_y):
-                filtered_antinode_positions[antenna].add(antinode)
+                filtered_antinode_positions[antenna].append(antinode)
     return filtered_antinode_positions
 
 
 def get_antinode_positions_within_map(data, harmonics: int = 0):
-    antenna_positions = _get_antenna_positions(data)
-    antenna_position_pairs = _get_antenna_pairs(antenna_positions)
-    antinode_positions = _get_antinode_positions(antenna_position_pairs, harmonics)
-    max_x, max_y = len(data), len(data[0])
-    antinode_positions = _filter_antinode_positions_within_map(
-        antinode_positions, max_x, max_y
+    antenna_positions: dict[chr, list[tuple[int, int]]] = _get_antenna_positions(data)
+    antenna_position_pairs: list[tuple[chr, tuple[int, int], tuple[int, int]]] = (
+        _get_antenna_pairs(antenna_positions)
     )
+    antinode_positions: dict[chr, list[tuple[int, int]]] = _get_antinode_positions(
+        antenna_position_pairs, harmonics
+    )
+    max_x, max_y = len(data), len(data[0])
+    antinode_positions: dict[chr, list[tuple[int, int]]] = (
+        _filter_antinode_positions_within_map(antinode_positions, max_x, max_y)
+    )
+    return antinode_positions
+
+
+def test_get_antinode_positions_within_map():
+    data, soln, num_antinodes = test_cases_pt2[0]
+    harmonics = len(data) + len(data[0])
+
+    antenna_positions: dict[chr, list[tuple[int, int]]] = _get_antenna_positions(data)
+    print("antenna_positions")
+    print(antenna_positions)
+    antenna_position_pairs: list[tuple[chr, tuple[int, int], tuple[int, int]]] = (
+        _get_antenna_pairs(antenna_positions)
+    )
+    print("antenna_position_pairs")
+    print(antenna_position_pairs)
+    antinode_positions: dict[chr, list[tuple[int, int]]] = _get_antinode_positions(
+        antenna_position_pairs, harmonics
+    )
+    max_x, max_y = len(data), len(data[0])
+    antinode_positions: dict[chr, list[tuple[int, int]]] = (
+        _filter_antinode_positions_within_map(antinode_positions, max_x, max_y)
+    )
+    print("antinode_positions")
+    print(antinode_positions)
     return antinode_positions
 
 
@@ -327,3 +354,10 @@ if __name__ == "__main__":
         antinode_set.update(antinodes)
     print(f"Total unique antinodes with harmonics: {len(antinode_set)}")
     print()
+
+    print("=" * 20)
+    print("=" * 20)
+
+    print()
+
+    test_get_antinode_positions_within_map()
