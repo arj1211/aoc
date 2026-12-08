@@ -50,7 +50,7 @@ func (b box) getVolume() uint32 {
 	return uint32(b.length) * uint32(b.width) * uint32(b.height)
 }
 
-func Run() (int, int, bool) {
+func Run() (int, int, error) {
 
 	var totalArea uint32 = 0
 	var totalRibbon uint32 = 0
@@ -61,6 +61,6 @@ func Run() (int, int, bool) {
 		totalRibbon += uint32(b.getSmallestFacePerimeter()) + b.getVolume()
 		return true
 	})
-	return int(totalArea), int(totalRibbon), true
+	return int(totalArea), int(totalRibbon), nil
 
 }

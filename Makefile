@@ -2,7 +2,7 @@
 .DEFAULT_GOAL := test
 
 test:
-	go test -v -bench -count=1 ./test/...
+	go test -v -count=1 ./test/...
 
 # Run golangci-lint
 lint:

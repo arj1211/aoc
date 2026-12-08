@@ -4,7 +4,7 @@ import (
 	"github.com/arj1211/aoc/util"
 )
 
-func Run() (int, int, bool) {
+func Run() (int, int, error) {
 
 	path := util.GetInputPath("day1")
 
@@ -26,5 +26,5 @@ func Run() (int, int, bool) {
 		return true
 	})
 
-	return floor, firstPosBasement, true
+	return floor, firstPosBasement, nil
 }
