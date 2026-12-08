@@ -1,34 +1,17 @@
-package main
+package day1
 
 import (
-	"errors"
-	"fmt"
-	"io"
-	"log"
-	"os"
-	"path/filepath"
-	"runtime"
+	"github.com/arj1211/aoc/util"
 )
 
-const inputFileName = "day1.txt"
+func Run() (int, int, bool) {
 
-func main() {
-	_, callerFile, _, _ := runtime.Caller(0)
-	path := filepath.Join(filepath.Dir(callerFile), inputFileName)
-	file, err := os.Open(path)
-	if err != nil {
-		log.Fatal(err)
-	}
-	defer file.Close()
+	path := util.GetInputPath("day1")
 
-	buf := make([]byte, 64*1024)
+	floor, firstPosBasement := 0, 0
 
-	floor := 0
-	firstPosBasement := 0
-
-	for {
-		n, err := file.Read(buf)
-		for pos, b := range buf[:n] {
+	util.StreamBytes(path, func(chunk []byte) bool {
+		for pos, b := range chunk {
 			switch b {
 			case '(':
 				floor++
@@ -40,13 +23,8 @@ func main() {
 				firstPosBasement = pos + 1
 			}
 		}
-		if err != nil {
-			if errors.Is(err, io.EOF) {
-				break
-			}
-			log.Fatal(err)
-		}
-	}
+		return true
+	})
 
-	fmt.Println(floor, firstPosBasement)
+	return floor, firstPosBasement, true
 }
