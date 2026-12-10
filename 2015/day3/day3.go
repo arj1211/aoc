@@ -65,8 +65,6 @@ func Run() (int, int, error) {
 			}
 			pos1.x = nextX1
 			pos1.y = nextY1
-			numMoves--
-			i += 2
 		}
 
 		return true
